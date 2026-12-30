@@ -25,11 +25,32 @@ jobs:
           distribution: temurin
           java-version: '17'
 
-      - name: Setup Gradle
+      - name: Setup Gradle 8.6
         uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.6'
+
+      - name: Verify Android Project Structure
+        run: |
+          echo "Checking project root..."
+          pwd
+          ls -la
+
+          if [ ! -d app ]; then
+            echo "::error::The app directory is missing!"
+            exit 1
+          fi
+
+          if [ ! -f app/build.gradle.kts ]; then
+            echo "::error::app/build.gradle.kts is missing!"
+            exit 1
+          fi
+
+          echo "Android app directory found!"
+          ls -la app
 
       - name: Build Debug APK
-        run: gradle --no-daemon assembleDebug
+        run: gradle --no-daemon --stacktrace assembleDebug
 
       - name: Upload APK Artifact
         uses: actions/upload-artifact@v4
@@ -37,4 +58,4 @@ jobs:
           name: CCTV-Viewer-APK
           path: app/build/outputs/apk/debug/*.apk
           if-no-files-found: error
-        
+          retention-days: 7
